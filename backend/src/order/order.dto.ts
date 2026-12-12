@@ -1,13 +1,21 @@
 import { Type } from 'class-transformer';
 import {
-  ArrayNotEmpty, IsArray, IsEmail, IsInt, IsNumber, IsOptional, IsString, Min, ValidateNested,
+  ArrayNotEmpty,
+  IsArray,
+  IsEmail,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Min,
+  ValidateNested,
 } from 'class-validator';
 
 export class TicketDto {
-  @IsString() film: string;     
-  @IsString() session: string;  
+  @IsString() film: string; 
+  @IsString() session: string; 
   @IsOptional() @IsString() daytime?: string;
-  @IsOptional() @IsString() day?: string;   
+  @IsOptional() @IsString() day?: string; 
   @IsOptional() @IsString() time?: string;
   @IsInt() @Min(1) row: number;
   @IsInt() @Min(1) seat: number;
@@ -26,7 +34,7 @@ export class CreateOrderDto {
 }
 
 export class OrderResultDto extends TicketDto {
-  id: string;
+  id: string; 
 }
 
 export class OrderResponseDto {

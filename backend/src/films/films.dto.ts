@@ -1,6 +1,13 @@
 import { Type } from 'class-transformer';
 import {
-  IsArray, IsInt, IsNotEmpty, IsNumber, IsString, Max, Min, ValidateNested,
+  IsArray,
+  IsInt,
+  IsNotEmpty,
+  IsNumber,
+  IsString,
+  Max,
+  Min,
+  ValidateNested,
 } from 'class-validator';
 
 export class FilmIdParamDto {
@@ -33,10 +40,16 @@ export class SessionDto {
 
 export class FilmsResponseDto {
   @IsInt() @Min(0) total: number;
-  @IsArray() @ValidateNested({ each: true }) @Type(() => FilmDto) items: FilmDto[];
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => FilmDto)
+  items: FilmDto[];
 }
 
 export class ScheduleResponseDto {
   @IsInt() @Min(0) total: number;
-  @IsArray() @ValidateNested({ each: true }) @Type(() => SessionDto) items: SessionDto[];
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => SessionDto)
+  items: SessionDto[];
 }

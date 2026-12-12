@@ -1,5 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { FilmsRepository } from '../repository/films.repository';
 import { CreateOrderDto, OrderResponseDto, TicketDto } from './order.dto';
 
@@ -8,13 +13,22 @@ export class OrderService {
   constructor(private readonly repo: FilmsRepository) {}
 
   async createOrder(dto: CreateOrderDto): Promise<OrderResponseDto> {
-    const groups = new Map<string, { film: string; session: string; seats: string[] }>();
+    const groups = new Map<
+      string,
+      { film: string; session: string; seats: string[] }
+    >();
     for (const t of dto.tickets) {
       const key = `${t.film}|${t.session}`;
-      const g = groups.get(key) ?? { film: t.film, session: t.session, seats: [] };
+      const g = groups.get(key) ?? {
+        film: t.film,
+        session: t.session,
+        seats: [],
+      };
       const seatKey = `${t.row}:${t.seat}`;
       if (g.seats.includes(seatKey)) {
-        throw new BadRequestException(`Место ${seatKey} указано в заказе дважды`);
+        throw new BadRequestException(
+          `Место ${seatKey} указано в заказе дважды`,
+        );
       }
       g.seats.push(seatKey);
       groups.set(key, g);
@@ -39,7 +53,10 @@ export class OrderService {
     return session;
   }
 
-  private validateSeat(t: TicketDto, s: { rows: number; seats: number; taken: string[] }) {
+  private validateSeat(
+    t: TicketDto,
+    s: { rows: number; seats: number; taken: string[] },
+  ) {
     if (t.row > s.rows || t.seat > s.seats) {
       throw new BadRequestException(`Места ${t.row}:${t.seat} нет в зале`);
     }
