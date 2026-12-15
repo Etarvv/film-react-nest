@@ -3,9 +3,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { isUUID } from 'class-validator';
 import { DataSource, Repository } from 'typeorm';
 import { FilmDto, SessionDto } from '../films/films.dto';
-import { FilmsRepository } from './films.repository';
+import { FilmsRepository, SeatReservation } from './films.repository';
 import { Film } from './film.entity';
 import { Schedule } from './schedule.entity';
+
+class SeatsTakenError extends Error {}
 
 @Injectable()
 export class PostgresFilmsRepository extends FilmsRepository {
@@ -43,7 +45,15 @@ export class PostgresFilmsRepository extends FilmsRepository {
 
   private toSessionDto(s: Schedule): SessionDto {
     const { id, daytime, hall, rows, seats, price, taken } = s;
-    return { id, daytime, hall, rows, seats, price, taken: [...taken] };
+    return {
+      id,
+      daytime,
+      hall: String(hall),
+      rows,
+      seats,
+      price,
+      taken: [...taken],
+    };
   }
 
   async findAll() {
@@ -61,19 +71,33 @@ export class PostgresFilmsRepository extends FilmsRepository {
     return film ? film.schedule.map((s) => this.toSessionDto(s)) : null;
   }
 
-  async reserveSeats(filmId: string, sessionId: string, seats: string[]) {
-    if (!isUUID(filmId) || !isUUID(sessionId)) return false;
+  async reserveSeats(reservations: SeatReservation[]) {
+    if (reservations.some((r) => !isUUID(r.filmId) || !isUUID(r.sessionId))) {
+      return false;
+    }
 
-    return this.dataSource.transaction(async (manager) => {
-      const session = await manager.findOne(Schedule, {
-        where: { id: sessionId, filmId },
-        lock: { mode: 'pessimistic_write' },
+    const ordered = [...reservations].sort((a, b) =>
+      a.sessionId.localeCompare(b.sessionId),
+    );
+
+    try {
+      await this.dataSource.transaction(async (manager) => {
+        for (const { filmId, sessionId, seats } of ordered) {
+          const session = await manager.findOne(Schedule, {
+            where: { id: sessionId, filmId },
+            lock: { mode: 'pessimistic_write' },
+          });
+          if (!session || seats.some((s) => session.taken.includes(s))) {
+            throw new SeatsTakenError();
+          }
+          session.taken = [...session.taken, ...seats];
+          await manager.save(session);
+        }
       });
-      if (!session || seats.some((s) => session.taken.includes(s)))
-        return false;
-      session.taken = [...session.taken, ...seats];
-      await manager.save(session);
       return true;
-    });
+    } catch (error) {
+      if (error instanceof SeatsTakenError) return false;
+      throw error;
+    }
   }
 }

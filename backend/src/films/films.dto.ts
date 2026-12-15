@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
   IsInt,
@@ -9,8 +9,10 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
+import { toLowerCase } from '../common/to-lower-case';
 
 export class FilmIdParamDto {
+  @Transform(toLowerCase)
   @IsString()
   @IsNotEmpty()
   id: string;
@@ -31,11 +33,11 @@ export class FilmDto {
 export class SessionDto {
   @IsString() @IsNotEmpty() id: string;
   @IsString() @IsNotEmpty() daytime: string;
-  @IsInt() @Min(0) hall: number;
+  @IsString() hall: string; 
   @IsInt() @Min(1) rows: number;
   @IsInt() @Min(1) seats: number;
   @IsNumber() @Min(0) price: number;
-  @IsArray() @IsString({ each: true }) taken: string[]; // `${row}:${seat}`
+  @IsArray() @IsString({ each: true }) taken: string[]; 
 }
 
 export class FilmsResponseDto {
