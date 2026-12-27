@@ -1,9 +1,18 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
-  IsArray, IsInt, IsNotEmpty, IsNumber, IsString, Max, Min, ValidateNested,
+  IsArray,
+  IsInt,
+  IsNotEmpty,
+  IsNumber,
+  IsString,
+  Max,
+  Min,
+  ValidateNested,
 } from 'class-validator';
+import { toLowerCase } from '../common/to-lower-case';
 
 export class FilmIdParamDto {
+  @Transform(toLowerCase)
   @IsString()
   @IsNotEmpty()
   id: string;
@@ -24,19 +33,25 @@ export class FilmDto {
 export class SessionDto {
   @IsString() @IsNotEmpty() id: string;
   @IsString() @IsNotEmpty() daytime: string;
-  @IsInt() @Min(0) hall: number;
+  @IsString() hall: string; 
   @IsInt() @Min(1) rows: number;
   @IsInt() @Min(1) seats: number;
   @IsNumber() @Min(0) price: number;
-  @IsArray() @IsString({ each: true }) taken: string[]; // `${row}:${seat}`
+  @IsArray() @IsString({ each: true }) taken: string[]; 
 }
 
 export class FilmsResponseDto {
   @IsInt() @Min(0) total: number;
-  @IsArray() @ValidateNested({ each: true }) @Type(() => FilmDto) items: FilmDto[];
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => FilmDto)
+  items: FilmDto[];
 }
 
 export class ScheduleResponseDto {
   @IsInt() @Min(0) total: number;
-  @IsArray() @ValidateNested({ each: true }) @Type(() => SessionDto) items: SessionDto[];
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => SessionDto)
+  items: SessionDto[];
 }

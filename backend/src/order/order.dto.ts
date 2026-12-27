@@ -1,13 +1,22 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
-  ArrayNotEmpty, IsArray, IsEmail, IsInt, IsNumber, IsOptional, IsString, Min, ValidateNested,
+  ArrayNotEmpty,
+  IsArray,
+  IsEmail,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Min,
+  ValidateNested,
 } from 'class-validator';
+import { toLowerCase } from '../common/to-lower-case';
 
 export class TicketDto {
-  @IsString() film: string;     
-  @IsString() session: string;  
+  @Transform(toLowerCase) @IsString() film: string;
+  @Transform(toLowerCase) @IsString() session: string;
   @IsOptional() @IsString() daytime?: string;
-  @IsOptional() @IsString() day?: string;   
+  @IsOptional() @IsString() day?: string;
   @IsOptional() @IsString() time?: string;
   @IsInt() @Min(1) row: number;
   @IsInt() @Min(1) seat: number;
