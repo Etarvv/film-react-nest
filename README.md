@@ -1,3 +1,6 @@
+Сайт (фронтенд): http://etarvv-film.nomorepartiessite.ru
+API (бэкенд): http://etarvv-film-api.nomorepartiessite.ru/api/afisha/films
+
 # FILM!
 
 ## Установка
